@@ -1,0 +1,281 @@
+/**
+ * Unit tests for js/pano-math.js using node --test.
+ * Run: node --test tests/pano-math.test.js
+ */
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+
+import {
+  wrapYaw,
+  clampPitch,
+  shortestYawDelta,
+  detentFrame,
+  frameToDetent,
+  frameToTime,
+  detentWindow,
+  DETENT_COUNT,
+  LOOP_SIZE,
+} from '../js/pano-math.js';
+
+// ── wrapYaw ──────────────────────────────────────────────────────────────────
+
+describe('wrapYaw', () => {
+  it('leaves values already in [0, 360) unchanged', () => {
+    assert.equal(wrapYaw(0), 0);
+    assert.equal(wrapYaw(180), 180);
+    assert.equal(wrapYaw(359.9), 359.9);
+  });
+
+  it('wraps negative values into [0, 360)', () => {
+    assert.equal(wrapYaw(-90), 270);
+    assert.equal(wrapYaw(-1), 359);
+    assert.equal(wrapYaw(-360), 0);
+    assert.equal(wrapYaw(-361), 359);
+  });
+
+  it('wraps values >= 360', () => {
+    assert.equal(wrapYaw(360), 0);
+    assert.equal(wrapYaw(361), 1);
+    assert.equal(wrapYaw(720), 0);
+    assert.equal(wrapYaw(540), 180);
+  });
+
+  it('handles zero', () => {
+    assert.equal(wrapYaw(0), 0);
+  });
+});
+
+// ── clampPitch ───────────────────────────────────────────────────────────────
+
+describe('clampPitch', () => {
+  it('allows full pitch range when vfov is small', () => {
+    // vfov = 30°, limit = 37.5 - 15 = 22.5
+    assert.equal(clampPitch(0, 30), 0);
+    assert.equal(clampPitch(22.5, 30), 22.5);
+    assert.equal(clampPitch(-22.5, 30), -22.5);
+    assert.equal(clampPitch(30, 30), 22.5);
+    assert.equal(clampPitch(-30, 30), -22.5);
+  });
+
+  it('clamps to 0 when vfov equals 75° (fills texture exactly)', () => {
+    assert.equal(clampPitch(0, 75), 0);
+    assert.equal(clampPitch(10, 75), 0);
+    assert.equal(clampPitch(-10, 75), 0);
+  });
+
+  it('clamps to 0 when vfov exceeds 75°', () => {
+    assert.equal(clampPitch(5, 80), 0);
+    assert.equal(clampPitch(-5, 80), 0);
+  });
+
+  it('handles vfov = 60° (limit = 7.5)', () => {
+    assert.equal(clampPitch(7.5, 60), 7.5);
+    assert.equal(clampPitch(-7.5, 60), -7.5);
+    assert.equal(clampPitch(20, 60), 7.5);
+    assert.equal(clampPitch(-20, 60), -7.5);
+  });
+
+  it('handles vfov = 70° (limit = 2.5)', () => {
+    assert.equal(clampPitch(2.5, 70), 2.5);
+    assert.equal(clampPitch(10, 70), 2.5);
+    assert.equal(clampPitch(-10, 70), -2.5);
+  });
+});
+
+// ── shortestYawDelta ─────────────────────────────────────────────────────────
+
+describe('shortestYawDelta', () => {
+  it('gives positive delta for forward rotation', () => {
+    assert.equal(shortestYawDelta(0, 90), 90);
+    assert.equal(shortestYawDelta(10, 50), 40);
+  });
+
+  it('gives negative delta for backward rotation', () => {
+    assert.equal(shortestYawDelta(90, 0), -90);
+    assert.equal(shortestYawDelta(50, 10), -40);
+  });
+
+  it('takes the short path across the 0/360 seam (forward)', () => {
+    // 350 → 10 is +20, not -340
+    assert.equal(shortestYawDelta(350, 10), 20);
+  });
+
+  it('takes the short path across the 0/360 seam (backward)', () => {
+    // 10 → 350 is -20, not +340
+    assert.equal(shortestYawDelta(10, 350), -20);
+  });
+
+  it('handles 180° ambiguous case — returns +180 (convention)', () => {
+    // 0 → 180: delta = 180, should not go to -180
+    assert.equal(shortestYawDelta(0, 180), 180);
+  });
+
+  it('wraps inputs outside [0,360) before computing', () => {
+    assert.equal(shortestYawDelta(-10, 10), 20);
+    assert.equal(shortestYawDelta(370, 10), 0);
+    assert.equal(shortestYawDelta(0, 360), 0);
+  });
+
+  it('returns 0 for identical yaws', () => {
+    assert.equal(shortestYawDelta(45, 45), 0);
+    assert.equal(shortestYawDelta(0, 0), 0);
+    assert.equal(shortestYawDelta(360, 0), 0);
+  });
+});
+
+// ── detentFrame ──────────────────────────────────────────────────────────────
+// 36 positions — the 1996 original's own column count (InterActivity,
+// March 1996, p.39 build dialog: "# Of Columns 36, Loop Size 15").
+// Supersedes the 23-detent grid the stage first shipped with.
+
+describe('detentFrame', () => {
+  it('there are 36 detents', () => {
+    assert.equal(DETENT_COUNT, 36);
+  });
+
+  it('detent 0 maps to frame 0', () => {
+    // round(0 * 120 / 36) = 0
+    assert.equal(detentFrame(0), 0);
+  });
+
+  it('detent 35 maps to frame 117', () => {
+    // round(35 * 120 / 36) = round(116.67) = 117
+    assert.equal(detentFrame(35), 117);
+  });
+
+  it('detent 18 maps to frame 60 (halfway around)', () => {
+    // round(18 * 120 / 36) = 60
+    assert.equal(detentFrame(18), 60);
+  });
+
+  it('produces strictly increasing frames', () => {
+    let prev = -1;
+    for (let k = 0; k < DETENT_COUNT; k++) {
+      const f = detentFrame(k);
+      assert.ok(f > prev, `detent ${k}: frame ${f} not strictly > prev ${prev}`);
+      prev = f;
+    }
+  });
+
+  it('all frames are in range [0, 119]', () => {
+    for (let k = 0; k < DETENT_COUNT; k++) {
+      const f = detentFrame(k);
+      assert.ok(f >= 0 && f <= 119, `detent ${k}: frame ${f} out of range`);
+    }
+  });
+});
+
+// ── frameToDetent ────────────────────────────────────────────────────────────
+
+describe('frameToDetent', () => {
+  it('frame 0 maps to detent 0', () => {
+    assert.equal(frameToDetent(0), 0);
+  });
+
+  it('frame 117 maps to detent 35', () => {
+    // detentFrame(35) = round(35 * 120/36) = 117
+    assert.equal(frameToDetent(117), 35);
+  });
+
+  it('frame 60 maps to detent 18 exactly', () => {
+    // detentFrame(18) = 60
+    assert.equal(frameToDetent(60), 18);
+  });
+
+  it('round-trips with detentFrame for all detent frames', () => {
+    for (let k = 0; k < DETENT_COUNT; k++) {
+      const f = detentFrame(k);
+      const roundTrip = frameToDetent(f);
+      // A detent frame must map back to the same or an adjacent detent
+      // (ties resolve to the lower index; we just check proximity)
+      assert.ok(Math.abs(roundTrip - k) <= 1,
+        `detent ${k} → frame ${f} → detent ${roundTrip} differs by more than 1`);
+    }
+  });
+});
+
+// ── frameToTime ──────────────────────────────────────────────────────────────
+
+describe('frameToTime', () => {
+  it('frame 0 → 0 s', () => {
+    assert.equal(frameToTime(0, 12), 0);
+  });
+
+  it('frame 12 → 1 s at 12 fps', () => {
+    assert.equal(frameToTime(12, 12), 1);
+  });
+
+  it('frame 119 → 119/12 s at 12 fps', () => {
+    assert.ok(Math.abs(frameToTime(119, 12) - 119 / 12) < 1e-10);
+  });
+
+  it('frame 60 → 5 s at 12 fps', () => {
+    assert.equal(frameToTime(60, 12), 5);
+  });
+
+  it('works with non-12 fps', () => {
+    assert.equal(frameToTime(24, 24), 1);
+    assert.equal(frameToTime(30, 30), 1);
+  });
+});
+
+// ── detentWindow ─────────────────────────────────────────────────────────────
+// The stage interaction model: each of the 36 detents owns a local
+// loop — a forward-only window of the dance starting at the detent's frame.
+// Turning switches which detent's loop is playing; it never scrubs a single
+// timeline and never plays backward.
+
+describe('detentWindow', () => {
+  it('the loop size is 15 — the 1996 original’s Loop Size', () => {
+    assert.equal(LOOP_SIZE, 15);
+  });
+
+  it('detent 0 starts at frame 0 with a 15-frame window', () => {
+    const w = detentWindow(0);
+    assert.equal(w.startFrame, 0);
+    assert.equal(w.endFrame, 15);
+    assert.equal(w.wraps, false);
+  });
+
+  it('every window starts exactly at its detent frame', () => {
+    for (let k = 0; k < DETENT_COUNT; k++) {
+      assert.equal(detentWindow(k).startFrame, detentFrame(k),
+        `detent ${k} window start should equal detentFrame(${k})`);
+    }
+  });
+
+  it('every window is 15 frames long (1.25 s at 12 fps)', () => {
+    for (let k = 0; k < DETENT_COUNT; k++) {
+      const w = detentWindow(k);
+      assert.equal(w.endFrame - w.startFrame, 15);
+    }
+  });
+
+  it('windows are forward-only: endFrame always after startFrame', () => {
+    for (let k = 0; k < DETENT_COUNT; k++) {
+      const w = detentWindow(k);
+      assert.ok(w.endFrame > w.startFrame);
+    }
+  });
+
+  it('the last detent wraps past the end of the sequence', () => {
+    // detentFrame(35) = 117; 117 + 15 = 132 > 120 — legal: the dance loops
+    const w = detentWindow(35);
+    assert.equal(w.startFrame, 117);
+    assert.equal(w.endFrame, 132);
+    assert.equal(w.wraps, true);
+  });
+
+  it('only detents whose window crosses frame 120 report wraps', () => {
+    for (let k = 0; k < DETENT_COUNT; k++) {
+      const w = detentWindow(k);
+      assert.equal(w.wraps, w.endFrame > 120, `detent ${k}`);
+    }
+  });
+
+  it('honours custom frameCount and windowFrames', () => {
+    const w = detentWindow(11, 240, 24);
+    assert.equal(w.startFrame, Math.round(11 * 240 / 36));
+    assert.equal(w.endFrame - w.startFrame, 24);
+  });
+});
