@@ -42,13 +42,15 @@ export function shortestYawDelta(from, to) {
 }
 
 /**
- * The position count and loop size come from the 1996 original's own build
- * dialog (InterActivity magazine, March 1996, p.39, "QTVR Claymation
- * HipHop"): "# Of Columns 36, Loop Size 15" — 36 positions around the
- * circle, each playing a 15-frame animated loop.
+ * The position count comes from the 1996 original's own build dialog
+ * (InterActivity magazine, March 1996, p.39, "QTVR Claymation HipHop"):
+ * "# Of Columns 36, Loop Size 15" — 36 positions around the circle, each
+ * playing a 15-frame animated loop. The 2026 build keeps the 36 positions
+ * and doubles the loop to 30 frames for smoothness (Carlo's ruling,
+ * Dec 3, 2026: the 1996 loop size is the floor, not the target).
  */
 export const DETENT_COUNT = 36;
-export const LOOP_SIZE = 15;
+export const LOOP_SIZE = 30;
 
 /**
  * Map detent index k (0–35) to a frame number (0-indexed, 0–119).

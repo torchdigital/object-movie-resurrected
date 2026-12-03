@@ -19,11 +19,13 @@ import {
 // ── Stage model ────────────────────────────────────────────────────────────
 // The 1996 original's own spec (InterActivity, March 1996, p.39 build
 // dialog): 36 positions around the circle, each playing a 15-frame loop.
-// Each detent here owns a local loop of exactly that size — a forward-only
-// window of the dancer's one banked dance, starting at the detent's frame.
+// The 2026 build doubles the loop to 30 frames for smoothness (Carlo's
+// ruling, Dec 3, 2026). Each detent here owns a local loop of exactly that
+// size — a forward-only window of the dancer's one banked dance, starting
+// at the detent's frame.
 // Turning switches which detent's loop is playing — it never scrubs a
 // single timeline and never plays backward.
-const WINDOW_FRAMES = LOOP_SIZE; // 15 frames = 1.25 s at 12 fps
+const WINDOW_FRAMES = LOOP_SIZE; // 30 frames = 2.5 s at 12 fps
 
 // ── Reduced-motion query ───────────────────────────────────────────────────
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
