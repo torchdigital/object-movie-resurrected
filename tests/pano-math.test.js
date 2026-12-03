@@ -226,14 +226,14 @@ describe('frameToTime', () => {
 // timeline and never plays backward.
 
 describe('detentWindow', () => {
-  it('the loop size is 15 — the 1996 original’s Loop Size', () => {
-    assert.equal(LOOP_SIZE, 15);
+  it('the loop size is 30 — double the 1996 original’s Loop Size 15 (Carlo’s smoothness ruling)', () => {
+    assert.equal(LOOP_SIZE, 30);
   });
 
-  it('detent 0 starts at frame 0 with a 15-frame window', () => {
+  it('detent 0 starts at frame 0 with a 30-frame window', () => {
     const w = detentWindow(0);
     assert.equal(w.startFrame, 0);
-    assert.equal(w.endFrame, 15);
+    assert.equal(w.endFrame, 30);
     assert.equal(w.wraps, false);
   });
 
@@ -244,10 +244,10 @@ describe('detentWindow', () => {
     }
   });
 
-  it('every window is 15 frames long (1.25 s at 12 fps)', () => {
+  it('every window is 30 frames long (2.5 s at 12 fps)', () => {
     for (let k = 0; k < DETENT_COUNT; k++) {
       const w = detentWindow(k);
-      assert.equal(w.endFrame - w.startFrame, 15);
+      assert.equal(w.endFrame - w.startFrame, 30);
     }
   });
 
@@ -259,10 +259,10 @@ describe('detentWindow', () => {
   });
 
   it('the last detent wraps past the end of the sequence', () => {
-    // detentFrame(35) = 117; 117 + 15 = 132 > 120 — legal: the dance loops
+    // detentFrame(35) = 117; 117 + 30 = 147 > 120 — legal: the dance loops
     const w = detentWindow(35);
     assert.equal(w.startFrame, 117);
-    assert.equal(w.endFrame, 132);
+    assert.equal(w.endFrame, 147);
     assert.equal(w.wraps, true);
   });
 
