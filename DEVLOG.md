@@ -303,6 +303,19 @@ original's *interaction* spec, not 36 filmed viewpoints.
 
 ---
 
+## Addendum 3 — Dec 3, evening: Carlo's smoothness ruling
+
+Carlo's call on the numbers above: 1996's Loop Size 15 is the floor, not
+the target — "it is fucking 2026 after all." The build now runs a
+**30-frame loop** at each of the 36 positions (2.5 s per position at
+12 fps, double the original), exactly the doubling he predicted would be
+needed for smoothness. The 36-position grid is unchanged from the
+original's own spec; only the loop length moved. Unit tests updated to
+the 30-frame windows and re-run clean; the detent-35 wrap window now ends
+at frame 147 and is verified as before.
+
+---
+
 **Credits.** Resurrected and rebuilt by Torch Digital. 1996 original: Carlo
 Spicola (animation producer), Nick Breeden (animation direction), Martin
 Hernandez (character design), Jason Rutherford, Ron Olsen, David Kell Fox.

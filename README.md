@@ -74,7 +74,7 @@ All code in this repository was written fresh in Kiro during the contest build w
 The 1996 HipHop QTVR piece is history and reference. No 1996 files, frames, or magazine scans are included in this repository.
 
 **Honesty statement on the dance stages:**  
-Each dancer's stage is performed from a single fixed camera position. Each of his 36 positions plays a short local loop — a 15-frame window of his one 120-frame dance, starting at that position's frame and looping forward (the window size is the 1996 original's own Loop Size). These are local loops carved from a single dance per character, not 36 separately shot angles or viewpoints. This piece claims no multi-viewpoint ring or object movie in the strict technical sense; "Object Movie: Resurrected" names the interaction pattern being resurrected, not the underlying file format.
+Each dancer's stage is performed from a single fixed camera position. Each of his 36 positions plays a short local loop — a 30-frame window of his one 120-frame dance, starting at that position's frame and looping forward (the 1996 original's own Loop Size was 15; the 2026 build doubles it to 30 for smoothness, per the producer's ruling). These are local loops carved from a single dance per character, not 36 separately shot angles or viewpoints. This piece claims no multi-viewpoint ring or object movie in the strict technical sense; "Object Movie: Resurrected" names the interaction pattern being resurrected, not the underlying file format.
 
 **The entrant:**  
 Carlo Spicola is a credited creator of the original 1996 Animation N.Y.C. piece.
