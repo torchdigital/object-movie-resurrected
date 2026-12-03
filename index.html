@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Object Movie: Resurrected</title>
+  <meta name="description" content="In March 1996, Animation N.Y.C. shipped a QuickTime VR object movie — the HipHop QTVR piece. The player is gone. This rebuilds the interaction as a modern WebGL page. Pan the street, click a dancer, watch him dance.">
+
+  <!-- Open Graph -->
+  <meta property="og:title" content="Object Movie: Resurrected">
+  <meta property="og:description" content="Times Square, 1992. Three clay dancers on the corner. Pan the street — click a dancer, and he dances. A Kiroween 2026 Resurrection entry.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="assets/TORCH_Kiroween_Pano-KeyPositions_20261203_v05_Review.webp">
+
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="css/base.css">
+</head>
+<body>
+  <!-- Hidden scene description for screen readers -->
+  <p class="sr-only" id="scene-desc">
+    A seamless 360-degree cylindrical panorama of a Times Square street corner at night, 1992. The scene is hand-crafted entirely in clay — storefronts, marquees, and streetlights built from scratch, with three clay figures standing along the street. Three clay figures stand at different positions along the street: The MC near the Paramount building at approximately 123 degrees; The B-Boy by a streetlight pole at approximately 186 degrees; The Third at a street corner at approximately 250 degrees. Each figure performs from a single fixed camera position. Inside a figure's stage he is always dancing: each of his 36 positions plays its own short animated loop, carved from his one dance, and dragging turns him from one position's loop to the next.
+  </p>
+
+  <!-- ARIA live region for state announcements -->
+  <div id="aria-live" aria-live="polite" aria-atomic="true" role="status"></div>
+
+  <div id="app">
+
+    <!-- Loading overlay -->
+    <div id="loading" aria-label="Loading panorama">
+      <span>Loading</span>
+      <div id="loading-bar-wrap">
+        <div id="loading-bar"></div>
+      </div>
+    </div>
+
+    <!-- Error display -->
+    <div id="error-msg" role="alert"></div>
+
+    <!-- Header: title + tagline, overlaid on the pano -->
+    <header id="header" role="banner">
+      <div id="header-inner">
+        <h1 id="site-title">Object Movie: Resurrected</h1>
+        <p id="site-tagline">Times Square, 1992. Three clay dancers are waiting on the corner. Drag to look around — click a dancer, and he dances.</p>
+        <button id="sound-btn" type="button" aria-pressed="false">Sound: Off</button>
+      </div>
+    </header>
+
+    <!-- WebGL panorama canvas -->
+    <canvas id="pano-canvas"
+      aria-label="360-degree panorama of Times Square, 1992. Use arrow keys or drag to look around."
+      aria-describedby="scene-desc"
+      role="img"
+      tabindex="0">
+    </canvas>
+
+    <!-- Hotspot button layer (positioned over canvas) -->
+    <div id="hotspot-layer" aria-label="Character hotspots" role="group">
+      <!-- Buttons are built dynamically in main.js from manifest -->
+    </div>
+
+    <!-- Stage overlay — opens when a character is activated -->
+    <div id="stage" role="dialog" aria-modal="true" aria-label="Dance stage" aria-hidden="true">
+
+      <div id="stage-media">
+        <!-- Poster shown until video is ready -->
+        <img id="stage-poster"
+          src=""
+          alt=""
+          aria-hidden="false">
+
+        <!-- Dance loop — muted, plays natively at 12 fps -->
+        <video id="stage-video"
+          muted
+          loop
+          playsinline
+          preload="none"
+          aria-hidden="false">
+        </video>
+      </div>
+
+      <div id="stage-controls">
+        <button id="stage-back-btn" type="button">Back to the street</button>
+
+        <span id="stage-character-name"></span>
+
+        <!-- Position step controls -->
+        <div id="stage-frame-controls" aria-label="Position navigation" role="group">
+          <button type="button" id="stage-prev-frame" aria-label="Previous position">&#8592; Position</button>
+          <button type="button" id="stage-next-frame" aria-label="Next position">Position &#8594;</button>
+        </div>
+
+        <!-- Play/Pause for reduced-motion visitors -->
+        <button type="button" id="stage-play-btn" aria-label="Play dance loop">Play</button>
+
+        <!-- Scrub track -->
+        <div id="stage-scrub-area">
+          <span id="scrub-hint" aria-hidden="true">Drag to turn</span>
+          <div id="stage-scrub-track"
+            role="slider"
+            aria-label="Drag to turn through his 36 positions"
+            aria-valuemin="0"
+            aria-valuemax="35"
+            aria-valuenow="0"
+            tabindex="0">
+            <div id="stage-scrub-thumb" aria-hidden="true"></div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /stage -->
+
+    <!-- About / disclosure panel -->
+    <div id="about-wrap">
+      <details id="about-panel">
+        <summary>About this piece</summary>
+        <div id="about-content">
+          <p>In March 1996, Animation N.Y.C. shipped a QuickTime VR object movie — the HipHop QTVR piece, published in <em>InterActivity</em> magazine's QuickTime VR cover issue. The player is gone and the files no longer run. This rebuilds the interaction — pan the street, click a figure, watch him dance — as a modern WebGL page.</p>
+          <p>The clay figures were registered with Premiere-style stop-motion onion skinning and worked in period-true materials: hand-worked Sculpey clay, fingerprints and all. Each dancer performs from a single camera position. On his stage, each of his 36 positions plays a short loop cut from that one dance — turn him and the loop you are watching changes with the position, the way the 1996 original played.</p>
+          <p class="credit-line">Rebuilt by one of the people who made the original.</p>
+        </div>
+      </details>
+    </div>
+
+    <!-- Footer -->
+    <footer id="footer" role="contentinfo">
+      © 2026 Carlo Mark Spicola and Torch Digital
+    </footer>
+
+  </div><!-- /app -->
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
