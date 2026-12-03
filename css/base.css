@@ -1,0 +1,531 @@
+/* base.css — layout, typography, tokens for Object Movie: Resurrected */
+
+/* ── Custom properties ────────────────────────────────────────────────────── */
+:root {
+  --bg: #0d0d0f;
+  --surface: #1a1a1e;
+  --border: #333340;
+  --text: #e8e8ea;
+  --text-muted: #888898;
+  --accent: #c8832a;      /* warm clay orange */
+  --accent-hover: #e09940;
+  --header-h: 3.5rem;
+  --stage-bg-mc: #0a0c18;
+  --stage-bg-bboy: #1a1410;
+  --stage-bg-third: #0c1a1a;
+  --radius: 4px;
+  --font-mono: 'Courier New', Courier, monospace;
+  --font-sans: system-ui, -apple-system, sans-serif;
+  --transition: 220ms ease;
+}
+
+/* ── Reset ────────────────────────────────────────────────────────────────── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+/* ── Visually hidden (accessible) ────────────────────────────────────────── */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ── App shell ────────────────────────────────────────────────────────────── */
+#app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  position: relative;
+}
+
+/* ── Header ───────────────────────────────────────────────────────────────── */
+#header {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  height: var(--header-h);
+  display: flex;
+  align-items: center;
+  padding: 0 1.25rem;
+  background: linear-gradient(to bottom, rgba(13,13,15,0.92) 60%, transparent);
+  pointer-events: none; /* let pano receive pointer events below */
+}
+
+#header-inner {
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+#site-title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--text);
+  text-transform: uppercase;
+}
+
+#site-tagline {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+#sound-btn {
+  align-self: flex-start;
+  margin-top: 0.3rem;
+  padding: 0.3rem 0.7rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.03em;
+  color: var(--text);
+  background: rgba(13, 13, 15, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+#sound-btn:hover,
+#sound-btn:focus-visible {
+  border-color: rgba(255, 255, 255, 0.8);
+  outline: none;
+}
+
+/* ── WebGL canvas ─────────────────────────────────────────────────────────── */
+#pano-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  outline: none;
+  touch-action: none; /* handled by Pointer Events */
+}
+
+#pano-canvas:active {
+  cursor: grabbing;
+}
+
+/* ── Hotspot buttons ──────────────────────────────────────────────────────── */
+#hotspot-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 20;
+}
+
+.hotspot-btn {
+  position: absolute;
+  pointer-events: auto;
+  transform: translate(-50%, -100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  outline-offset: 4px;
+}
+
+.hotspot-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  border-radius: var(--radius);
+}
+
+.hotspot-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid rgba(255, 255, 255, 0.6);
+  box-shadow: 0 0 0 1px rgba(0,0,0,0.5);
+}
+
+.hotspot-label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: #fff;
+  letter-spacing: 0.06em;
+  text-shadow: 0 1px 4px rgba(0,0,0,0.9), 0 0 8px rgba(0,0,0,0.6);
+  white-space: nowrap;
+  text-transform: uppercase;
+}
+
+/* ── Stage overlay ────────────────────────────────────────────────────────── */
+#stage {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  background: var(--bg);
+}
+
+#stage.open {
+  display: flex;
+}
+
+#stage.matte-mc    { background: var(--stage-bg-mc); }
+#stage.matte-bboy  { background: var(--stage-bg-bboy); }
+#stage.matte-third { background: var(--stage-bg-third); }
+
+/* Stage media wrapper */
+#stage-media {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+}
+
+/* The video and poster image inside the stage — letterboxed, never cropped */
+#stage-poster,
+#stage-video {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  object-position: center;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+#stage-poster {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+}
+
+/* Stage controls bar */
+#stage-controls {
+  flex: 0 0 auto;
+  width: 100%;
+  padding: 0.75rem 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  background: rgba(0,0,0,0.5);
+}
+
+#stage-back-btn {
+  background: none;
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 0.4rem 0.9rem;
+  border-radius: var(--radius);
+  cursor: pointer;
+  font-size: 0.85rem;
+  letter-spacing: 0.03em;
+  transition: border-color var(--transition), color var(--transition);
+  white-space: nowrap;
+}
+
+#stage-back-btn:hover,
+#stage-back-btn:focus-visible {
+  border-color: var(--accent);
+  color: var(--accent);
+  outline: none;
+}
+
+#stage-character-name {
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+/* Scrub area */
+#stage-scrub-area {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+#scrub-hint {
+  font-size: 0.65rem;
+  color: var(--text-muted);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+#stage-scrub-track {
+  width: 100%;
+  max-width: 320px;
+  height: 6px;
+  background: var(--border);
+  border-radius: 3px;
+  position: relative;
+  cursor: ew-resize;
+}
+
+#stage-scrub-thumb {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid #fff;
+  pointer-events: none;
+  left: 0%;
+}
+
+/* Reduced-motion frame step controls */
+#stage-frame-controls {
+  display: none;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+#stage-frame-controls button {
+  background: none;
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 0.3rem 0.6rem;
+  border-radius: var(--radius);
+  cursor: pointer;
+  font-size: 0.8rem;
+  font-family: var(--font-mono);
+}
+
+#stage-frame-controls button:hover,
+#stage-frame-controls button:focus-visible {
+  border-color: var(--accent);
+  color: var(--accent);
+  outline: none;
+}
+
+#stage-play-btn {
+  background: none;
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  padding: 0.4rem 0.9rem;
+  border-radius: var(--radius);
+  cursor: pointer;
+  font-size: 0.85rem;
+  font-weight: 600;
+  display: none;
+}
+
+#stage-play-btn:hover,
+#stage-play-btn:focus-visible {
+  background: var(--accent);
+  color: #000;
+  outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #stage-frame-controls {
+    display: flex;
+  }
+  #stage-play-btn {
+    display: block;
+  }
+}
+
+/* ── About panel ──────────────────────────────────────────────────────────── */
+#about-wrap {
+  position: absolute;
+  bottom: 2.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 15;
+  width: min(560px, 94vw);
+  pointer-events: auto;
+}
+
+#about-panel {
+  background: rgba(13,13,15,0.93);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-size: 0.82rem;
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+
+#about-panel summary {
+  padding: 0.5rem 0.9rem;
+  cursor: pointer;
+  color: var(--text);
+  font-size: 0.78rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  user-select: none;
+}
+
+#about-panel summary::-webkit-details-marker { display: none; }
+
+#about-panel summary::before {
+  content: '▶';
+  font-size: 0.6rem;
+  transition: transform var(--transition);
+  color: var(--accent);
+}
+
+#about-panel[open] summary::before {
+  transform: rotate(90deg);
+}
+
+#about-panel summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+#about-content {
+  padding: 0 0.9rem 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+#about-content p + p {
+  margin-top: 0;
+}
+
+.credit-line {
+  color: var(--text);
+  font-style: italic;
+}
+
+/* ── Footer ───────────────────────────────────────────────────────────────── */
+#footer {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  padding: 0.4rem 1.25rem;
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  background: linear-gradient(to top, rgba(13,13,15,0.85) 70%, transparent);
+  pointer-events: none;
+}
+
+/* ── Live region ──────────────────────────────────────────────────────────── */
+#aria-live {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+/* ── Loading overlay ──────────────────────────────────────────────────────── */
+#loading {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 1rem;
+  background: var(--bg);
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+#loading.hidden {
+  display: none;
+}
+
+#loading-bar-wrap {
+  width: 200px;
+  height: 2px;
+  background: var(--border);
+  border-radius: 1px;
+  overflow: hidden;
+}
+
+#loading-bar {
+  height: 100%;
+  width: 0%;
+  background: var(--accent);
+  transition: width 0.3s ease;
+}
+
+/* ── Error message ────────────────────────────────────────────────────────── */
+#error-msg {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 60;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem 1.5rem;
+  color: var(--text);
+  font-size: 0.85rem;
+  max-width: 400px;
+  text-align: center;
+  display: none;
+}
+
+#error-msg.visible {
+  display: block;
+}
+
+/* ── Responsive ───────────────────────────────────────────────────────────── */
+@media (max-width: 600px) {
+  #site-title {
+    font-size: 0.9rem;
+  }
+
+  #site-tagline {
+    font-size: 0.65rem;
+  }
+
+  #stage-controls {
+    flex-wrap: wrap;
+    padding: 0.5rem 0.75rem;
+    gap: 0.5rem;
+  }
+
+  #stage-scrub-track {
+    max-width: none;
+  }
+
+  #about-wrap {
+    bottom: 2rem;
+  }
+}
