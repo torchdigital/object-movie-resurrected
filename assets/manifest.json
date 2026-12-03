@@ -1,0 +1,58 @@
+{
+  "panorama": {
+    "path": "assets/TORCH_Kiroween_Pano-KeyPositions_20261203_v05_Review.webp",
+    "width": 6144,
+    "height": 1280,
+    "yawDegPerPixel": 0.05859375,
+    "pitchSpanDeg": 75,
+    "pitchTopDeg": 37.5,
+    "pitchBottomDeg": -37.5,
+    "initialYaw": 186.4,
+    "initialPitch": 0
+  },
+  "audio": {
+    "ambient": "assets/TORCH_Kiroween_Sound-TimesSquare-Ambient_20261203_v02_Review.mp3",
+    "rhythm": "assets/TORCH_Kiroween_Sound-Retro-Rhythm_20261203_v01_Review.mp3"
+  },
+  "characters": [
+    {
+      "id": "mc",
+      "name": "The MC",
+      "yaw": 123.5,
+      "pitch": -12,
+      "closeView": "assets/TORCH_Kiroween_KeyPosition-MC-Paramount_20261203_v03_Review.webp",
+      "loop": "assets/TORCH_Kiroween_DanceLoop-MC_20261203_v02_Review.mp4",
+      "frameCount": 120,
+      "fps": 12,
+      "orientation": "portrait",
+      "matteColor": "#0a0c18",
+      "loopPitchDeg": -12
+    },
+    {
+      "id": "bboy",
+      "name": "The B-Boy",
+      "yaw": 186.4,
+      "pitch": 0,
+      "closeView": "assets/TORCH_Kiroween_KeyPosition-BBoy-StreetlightPole_20261203_v03_Review.webp",
+      "loop": "assets/TORCH_Kiroween_DanceLoop-BBoy_20261203_v02_Review.mp4",
+      "frameCount": 120,
+      "fps": 12,
+      "orientation": "portrait",
+      "matteColor": "#1a1410",
+      "loopPitchDeg": 0
+    },
+    {
+      "id": "third",
+      "name": "The Third",
+      "yaw": 250.4,
+      "pitch": 0,
+      "closeView": "assets/TORCH_Kiroween_KeyPosition-Third-StreetCorner_20261203_v02_Review.webp",
+      "loop": "assets/TORCH_Kiroween_DanceLoop-Third_20261203_v02_Review.mp4",
+      "frameCount": 120,
+      "fps": 12,
+      "orientation": "landscape",
+      "matteColor": "#0c1a1a",
+      "loopPitchDeg": 0
+    }
+  ]
+}
