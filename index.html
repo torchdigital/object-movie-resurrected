@@ -84,6 +84,7 @@
         <canvas id="stage-canvas"
           width="768"
           height="1152"
+          aria-label="The dancer on his stage. Drag him left or right to turn him through his positions."
           aria-hidden="false">
         </canvas>
       </div>
@@ -104,10 +105,10 @@
 
         <!-- Scrub track -->
         <div id="stage-scrub-area">
-          <span id="scrub-hint" aria-hidden="true">Drag to turn</span>
+          <span id="scrub-hint" aria-hidden="true">Grab him to turn &middot; slider is backup</span>
           <div id="stage-scrub-track"
             role="slider"
-            aria-label="Drag to turn through his 36 positions"
+            aria-label="Backup slider: drag to turn through his 36 positions"
             aria-valuemin="0"
             aria-valuemax="35"
             aria-valuenow="0"

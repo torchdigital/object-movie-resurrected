@@ -441,3 +441,16 @@ live 8-position ring stands as the entry while the grid completes.
 
 ## Addendum 8 — The full 36-stop grid (Dec 4, 2026)
 The B-Boy ring now performs at all 36 positions of the 1996 grid — a separately performed, keyed dance every 10 degrees, built exactly the way the original was: performance per position, composited over the locked plate. Each stop is a 30-frame loop at 15 fps (150 and 160 run 22 frames — the honest length of their angle-true material). Every take was cut at its strongest angle-true window by motion scan, matted with u2net, and normalized to a single standing height so the figure never grows or shrinks as he turns. Two stops that initially drifted off-angle (230, 300) were re-performed and re-cut. The 8-compass folders remain in the repo, unreferenced; the manifest's bboy angles[] now lists the 36 grid entries (bboy-g000 … bboy-g350).
+
+## Addendum 9 — Grab him himself: direct drag on the stage (Dec 4, 2026)
+
+Carlo's gate ruling: the stage interaction must be direct — the viewer grabs the character himself and spins him; the bottom slider is a backup control only. His complaint behind it: the slider "didn't seem to really spin some of them."
+
+What was actually wrong, found on inspection: stage drags already existed, but they were scaled to the slider track's width (≤320 px — far narrower than the stage figure), and the stage media carried no `touch-action: none`, so on touch devices the browser took the gesture over as a scroll and the drag never arrived. Both fixed:
+
+- **Drag the figure himself.** Pointer down on the stage canvas/video/poster and drag horizontally drives the same detent model as everything else: on the B-Boy he turns through his 36 detents; on the MC and the Third the drag scrubs the stance/dance detents. The drag is now scaled to the element actually grabbed — one full figure-width drag turns through all 36 positions; one full track-width drag on the backup slider does the same.
+- **Mouse and touch.** `cursor: grab` on the stage media, `grabbing` while a drag is live, and `touch-action: none` so touch drags reach the pointer handlers. Pointer capture is best-effort (a failed capture no longer breaks the drag).
+- **One shared model, always in sync.** Figure drags move the slider thumb and its aria value; slider drags and the keyboard Position buttons move the same detent the figure shows. The slider's aria value now also resets correctly when a stage opens.
+- **Stage only.** Stage drags are accepted only in stage mode and the stage overlays the panorama, so a figure drag can never fight the pano drag.
+
+Verified: 48/48 unit tests, plus a headless Chromium smoke check (real CDP mouse drags) — a drag on the B-Boy figure changed his detent and his drawn frame with the slider thumb synced; a drag on the MC figure changed his detent and his stance frame; the backup slider drag still turned the B-Boy; a Position button stepped exactly one detent.
