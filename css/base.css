@@ -224,6 +224,26 @@ html, body {
   display: none;
 }
 
+/* Direct manipulation (Carlo's ruling, Dec 4, 2026): the figure himself
+   is the primary turn control — grab cursor on the stage media, grabbing
+   while a drag is live, and touch-action:none so touch drags reach the
+   pointer handlers instead of being taken over as scroll gestures. */
+#stage-poster,
+#stage-video,
+#stage-canvas {
+  cursor: grab;
+  touch-action: none;
+}
+
+#stage.stage-dragging #stage-poster,
+#stage.stage-dragging #stage-video,
+#stage.stage-dragging #stage-canvas,
+#stage-poster:active,
+#stage-video:active,
+#stage-canvas:active {
+  cursor: grabbing;
+}
+
 #stage-poster {
   position: absolute;
   inset: 0;
