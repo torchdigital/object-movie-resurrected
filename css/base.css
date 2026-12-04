@@ -288,11 +288,24 @@ html, body {
 #stage-scrub-track {
   width: 100%;
   max-width: 320px;
-  height: 6px;
-  background: var(--border);
+  height: 20px;
+  background: transparent;
   border-radius: 3px;
   position: relative;
   cursor: ew-resize;
+}
+
+/* The visible 6px bar, centered in the taller grab area */
+#stage-scrub-track::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 6px;
+  transform: translateY(-50%);
+  background: var(--border);
+  border-radius: 3px;
 }
 
 #stage-scrub-thumb {
