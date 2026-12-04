@@ -13,6 +13,8 @@ import {
   frameToTime,
   detentWindow,
   windowFrame,
+  ringAngleIndex,
+  angleFrame,
   DETENT_COUNT,
   LOOP_SIZE,
 } from './pano-math.js';
@@ -79,6 +81,7 @@ const state = {
   stagePlaying: false,
   tickFloat: 0,       // fractional ticks elapsed in the current detent's loop
   lastDrawnFrame: -1, // frame index currently on the keyed canvas
+  lastDrawnKey: '',   // draw identity (path + frame) currently on the canvas
 
   // sound (off until the visitor turns it on — browsers require a gesture)
   soundOn: false,
@@ -793,6 +796,7 @@ function openStage(id) {
     stageCanvas.style.display = 'block';
     state.tickFloat = 0;
     state.lastDrawnFrame = -1;
+    state.lastDrawnKey = '';
     state.stagePlaying = !reducedMotion.matches;
     stagePlayBtn.textContent = state.stagePlaying ? 'Pause' : 'Play';
     const entry = loadKeyedAssets(ch);
@@ -916,14 +920,27 @@ function stepDetent(dir) {
 }
 
 // Switch to detent k: the new detent's local loop starts from its first frame.
+// On a ring stage, detents that share the nearest performed angle keep that
+// angle's dance running; the tick restarts only when the angle itself changes.
 function setDetent(k) {
   const ch = characters.find(c => c.id === state.activeChar);
   if (!ch) return;
+  const prevDetent = state.currentDetent;
   state.currentDetent = k;
   state.scrubDetentFloat = k;
-  if (isKeyed(ch)) {
+  if (isRing(ch)) {
+    const angleChanged = ringAngleIndex(prevDetent, ch.angles.length) !== ringAngleIndex(k, ch.angles.length);
+    if (angleChanged) {
+      state.tickFloat = 0;
+      state.lastDrawnFrame = -1;
+      state.lastDrawnKey = '';
+    }
+    state.stagePlaying = !reducedMotion.matches;
+    stagePlayBtn.textContent = state.stagePlaying ? 'Pause' : 'Play';
+  } else if (isKeyed(ch)) {
     state.tickFloat = 0;
     state.lastDrawnFrame = -1;
+    state.lastDrawnKey = '';
     state.stagePlaying = !reducedMotion.matches;
     stagePlayBtn.textContent = state.stagePlaying ? 'Pause' : 'Play';
   } else {
@@ -981,29 +998,63 @@ function getActiveVideo() {
 const keyedCache = new Map();
 
 function isKeyed(ch) {
-  return !!ch && ch.stageType === 'keyed';
+  return !!ch && (ch.stageType === 'keyed' || ch.stageType === 'ring');
+}
+
+function isRing(ch) {
+  return !!ch && ch.stageType === 'ring';
+}
+
+// Load one angle's (or one keyed sequence's) sprite sheets from a directory.
+function loadSheetSet(dir, sheetCount, onAllLoaded) {
+  const sheets = [];
+  let loaded = 0;
+  for (let s = 0; s < sheetCount; s++) {
+    const img = new Image();
+    img.onload = () => { loaded++; if (loaded >= sheetCount) onAllLoaded(); };
+    img.onerror = () => { loaded++; if (loaded >= sheetCount) onAllLoaded(); };
+    img.src = `${dir}/sheet${s}.webp`;
+    sheets.push(img);
+  }
+  return sheets;
 }
 
 function loadKeyedAssets(ch) {
   if (keyedCache.has(ch.id)) return keyedCache.get(ch.id);
-  const entry = { plate: null, sheets: [], ready: false };
+  const perSheet = ch.sheetCols * ch.sheetRows;
+  const entry = { plate: null, sheets: [], ring: null, ready: false };
   keyedCache.set(ch.id, entry);
-  let sheetsLoaded = 0;
+  let plateLoaded = false;
+  let framesLoaded = false;
   const maybeReady = () => {
-    if (entry.plate && sheetsLoaded >= ch.sheetCount && !entry.ready) {
+    if (plateLoaded && framesLoaded && !entry.ready) {
       entry.ready = true;
       if (state.mode === 'STAGE' && state.activeChar === ch.id) startKeyedStage(ch);
     }
   };
   const plateImg = new Image();
-  plateImg.onload = () => { entry.plate = plateImg; maybeReady(); };
+  plateImg.onload = () => { entry.plate = plateImg; plateLoaded = true; maybeReady(); };
   plateImg.src = ch.plate;
-  for (let s = 0; s < ch.sheetCount; s++) {
-    const img = new Image();
-    img.onload = () => { sheetsLoaded++; maybeReady(); };
-    img.onerror = () => { sheetsLoaded++; maybeReady(); };
-    img.src = `${ch.framesDir}/sheet${s}.webp`;
-    entry.sheets.push(img);
+  if (isRing(ch)) {
+    // Ring stage: one performed dance per angle around the circle.
+    entry.ring = ch.angles.map(a => ({
+      deg: a.deg,
+      frameCount: a.frameCount,
+      sheets: [],
+    }));
+    let anglesLoaded = 0;
+    ch.angles.forEach((a, i) => {
+      const sheetCount = Math.ceil(a.frameCount / perSheet);
+      entry.ring[i].sheets = loadSheetSet(a.dir, sheetCount, () => {
+        anglesLoaded++;
+        if (anglesLoaded >= ch.angles.length) { framesLoaded = true; maybeReady(); }
+      });
+    });
+  } else {
+    entry.sheets = loadSheetSet(ch.framesDir, ch.sheetCount, () => {
+      framesLoaded = true;
+      maybeReady();
+    });
   }
   return entry;
 }
@@ -1016,6 +1067,7 @@ function startKeyedStage(ch) {
   stagePoster.style.display = 'none';
   stageCanvas.style.display = 'block';
   state.lastDrawnFrame = -1;
+  state.lastDrawnKey = '';
   drawKeyedFrame(ch);
 }
 
@@ -1024,10 +1076,26 @@ function drawKeyedFrame(ch) {
   const entry = keyedCache.get(ch.id);
   if (!entry || !entry.ready || !entry.plate) return;
   const tick = Math.floor(state.tickFloat);
-  const idx = windowFrame(state.currentDetent, tick, ch.frameCount, WINDOW_FRAMES);
-  if (idx === state.lastDrawnFrame) return;
   const perSheet = ch.sheetCols * ch.sheetRows;
-  const sheet = entry.sheets[Math.floor(idx / perSheet)];
+  let sheets;
+  let idx;
+  let drawKey;
+  if (isRing(ch)) {
+    // The detent picks the nearest performed angle; that angle's own dance
+    // loops in place. Turning the slider turns the figure — the 1996 piece.
+    const angleIdx = ringAngleIndex(state.currentDetent, ch.angles.length);
+    const angle = entry.ring[angleIdx];
+    if (!angle) return;
+    idx = angleFrame(tick, angle.frameCount);
+    sheets = angle.sheets;
+    drawKey = `ring${angleIdx}:${idx}`;
+  } else {
+    idx = windowFrame(state.currentDetent, tick, ch.frameCount, WINDOW_FRAMES);
+    sheets = entry.sheets;
+    drawKey = `win:${idx}`;
+  }
+  if (drawKey === state.lastDrawnKey) return;
+  const sheet = sheets[Math.floor(idx / perSheet)];
   if (!sheet || !sheet.complete || !sheet.naturalWidth) return;
   const within = idx % perSheet;
   const sx = (within % ch.sheetCols) * ch.frameWidth;
@@ -1035,6 +1103,7 @@ function drawKeyedFrame(ch) {
   stageCtx.clearRect(0, 0, stageCanvas.width, stageCanvas.height);
   stageCtx.drawImage(entry.plate, 0, 0);
   stageCtx.drawImage(sheet, sx, sy, ch.frameWidth, ch.frameHeight, 0, 0, ch.frameWidth, ch.frameHeight);
+  state.lastDrawnKey = drawKey;
   state.lastDrawnFrame = idx;
 }
 

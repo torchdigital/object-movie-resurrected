@@ -129,3 +129,31 @@ export function windowFrame(k, tick, frameCount = 120, windowFrames = LOOP_SIZE)
   const offset = ((tick % windowFrames) + windowFrames) % windowFrames;
   return (w.startFrame + offset) % frameCount;
 }
+
+/**
+ * Ring stages (the true 1996 construction): the figure was performed at
+ * discrete angles around the circle. Map a detent to the nearest performed
+ * angle slot. With angleCount == DETENT_COUNT this is the identity; with
+ * fewer performed angles, each angle serves the detents nearest to it.
+ * @param {number} k           detent index 0–35
+ * @param {number} angleCount  number of performed angles in the ring
+ * @returns {number} angle index in [0, angleCount)
+ */
+export function ringAngleIndex(k, angleCount) {
+  const slot = DETENT_COUNT / angleCount;
+  const detent = ((k % DETENT_COUNT) + DETENT_COUNT) % DETENT_COUNT;
+  const idx = Math.floor((detent + slot / 2) / slot);
+  return ((idx % angleCount) + angleCount) % angleCount;
+}
+
+/**
+ * Frame within one performed angle's own loop: the angle's dance loops in
+ * place at that position. Forward only.
+ * @param {number} tick        ticks since the angle's loop started (>= 0)
+ * @param {number} frameCount  frames in this angle's loop
+ * @returns {number} frame index in [0, frameCount)
+ */
+export function angleFrame(tick, frameCount) {
+  const t = Math.floor(tick);
+  return ((t % frameCount) + frameCount) % frameCount;
+}
