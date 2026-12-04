@@ -110,3 +110,22 @@ export function detentWindow(k, frameCount = 120, windowFrames = LOOP_SIZE) {
   const endFrame = startFrame + windowFrames;
   return { startFrame, endFrame, wraps: endFrame > frameCount };
 }
+
+/**
+ * The frame showing at tick `tick` inside detent k's local loop.
+ * The keyed stage (plate + keyed frames, the 1996 bluescreen composite)
+ * has no video playhead to seek — a tick clock at the character's fps
+ * advances through the window: tick 0 is the window's first frame, and
+ * after `windowFrames` ticks the loop returns to its own start. Forward
+ * only, wrapping around the sequence end exactly as detentWindow does.
+ * @param {number} k             detent index 0–35
+ * @param {number} tick          ticks since the detent's loop started (>= 0)
+ * @param {number} frameCount    total frames in the dance (default 120)
+ * @param {number} windowFrames  window length in frames (default LOOP_SIZE)
+ * @returns {number} frame index in [0, frameCount)
+ */
+export function windowFrame(k, tick, frameCount = 120, windowFrames = LOOP_SIZE) {
+  const w = detentWindow(k, frameCount, windowFrames);
+  const offset = ((tick % windowFrames) + windowFrames) % windowFrames;
+  return (w.startFrame + offset) % frameCount;
+}

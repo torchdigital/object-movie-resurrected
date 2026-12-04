@@ -12,6 +12,7 @@ import {
   frameToDetent,
   frameToTime,
   detentWindow,
+  windowFrame,
   DETENT_COUNT,
   LOOP_SIZE,
 } from './pano-math.js';
@@ -25,7 +26,7 @@ import {
 // at the detent's frame.
 // Turning switches which detent's loop is playing — it never scrubs a
 // single timeline and never plays backward.
-const WINDOW_FRAMES = LOOP_SIZE; // 30 frames = 2.5 s at 12 fps
+const WINDOW_FRAMES = LOOP_SIZE; // 30 frames per position loop (2.0 s at the keyed stage's 15 fps; 2.5 s on a 12 fps video stage)
 
 // ── Reduced-motion query ───────────────────────────────────────────────────
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -74,6 +75,11 @@ const state = {
   scrubbing: false,
   scrubStartX: 0,
 
+  // keyed stage playback (plate + keyed frames; no video playhead)
+  stagePlaying: false,
+  tickFloat: 0,       // fractional ticks elapsed in the current detent's loop
+  lastDrawnFrame: -1, // frame index currently on the keyed canvas
+
   // sound (off until the visitor turns it on — browsers require a gesture)
   soundOn: false,
 };
@@ -100,6 +106,8 @@ let hotspotLayer = null;
 let stageEl = null;
 let stagePoster = null;
 let stageVideo = null;
+let stageCanvas = null;
+let stageCtx = null;
 let stageBack = null;
 let stageCharName = null;
 let stageScrubTrack = null;
@@ -175,6 +183,8 @@ function cacheDOM() {
   stageEl = document.getElementById('stage');
   stagePoster = document.getElementById('stage-poster');
   stageVideo = document.getElementById('stage-video');
+  stageCanvas = document.getElementById('stage-canvas');
+  if (stageCanvas) stageCtx = stageCanvas.getContext('2d');
   stageBack = document.getElementById('stage-back-btn');
   stageCharName = document.getElementById('stage-character-name');
   stageScrubTrack = document.getElementById('stage-scrub-track');
@@ -382,13 +392,13 @@ function buildHotspots() {
         activateCharacter(ch.id);
       }
     });
-    // Warm up the stage video on hover/focus so it starts buffering early
-    btn.addEventListener('pointerenter', () => {
-      stageVideo.preload = 'auto';
-    });
-    btn.addEventListener('focus', () => {
-      stageVideo.preload = 'auto';
-    });
+    // Warm up the stage media on hover/focus so it starts loading early
+    const warmUp = () => {
+      if (isKeyed(ch)) loadKeyedAssets(ch);
+      else stageVideo.preload = 'auto';
+    };
+    btn.addEventListener('pointerenter', warmUp);
+    btn.addEventListener('focus', warmUp);
   }
 }
 
@@ -402,8 +412,16 @@ function renderLoop(now) {
   lastFrameTime = now;
 
   if (state.mode === 'STAGE') {
-    // Keep the playing video inside the current detent's local loop window.
-    enforceDetentWindow();
+    const ch = characters.find(c => c.id === state.activeChar);
+    if (isKeyed(ch)) {
+      // Tick clock at the character's fps advances the detent's local loop;
+      // the canvas redraws only when the showing frame changes.
+      if (state.stagePlaying) state.tickFloat += (dt / 1000) * ch.fps;
+      drawKeyedFrame(ch);
+    } else {
+      // Keep the playing video inside the current detent's local loop window.
+      enforceDetentWindow();
+    }
     return;
   }
 
@@ -553,6 +571,12 @@ function bindInput() {
   stageVideo.addEventListener('pointerup', onScrubPointerUp);
   stageVideo.addEventListener('pointercancel', onScrubPointerUp);
 
+  // …or by dragging on the keyed canvas
+  stageCanvas.addEventListener('pointerdown', onScrubPointerDown);
+  stageCanvas.addEventListener('pointermove', onScrubPointerMove);
+  stageCanvas.addEventListener('pointerup', onScrubPointerUp);
+  stageCanvas.addEventListener('pointercancel', onScrubPointerUp);
+
   // Position step controls — move one detent; the new detent's loop plays
   document.getElementById('stage-prev-frame').addEventListener('click', () => {
     stepDetent(-1);
@@ -563,6 +587,12 @@ function bindInput() {
 
   // Play/pause for the current detent's local loop
   stagePlayBtn.addEventListener('click', () => {
+    const ch = characters.find(c => c.id === state.activeChar);
+    if (isKeyed(ch)) {
+      state.stagePlaying = !state.stagePlaying;
+      stagePlayBtn.textContent = state.stagePlaying ? 'Pause' : 'Play';
+      return;
+    }
     const v = getActiveVideo();
     if (!v) return;
     if (v.paused) {
@@ -747,29 +777,44 @@ function openStage(id) {
   stagePoster.alt = ch.name + ' — close view, single camera position';
   stagePoster.style.display = 'block';
 
-  // Video
-  stageVideo.src = ch.loop;
-  stageVideo.style.display = 'block';
-  stageVideo.style.opacity = '0'; // hidden until loaded
-
-  // On first load, show poster; then when video is ready, show video
-  stageVideo.oncanplay = () => {
-    stagePoster.style.display = 'none';
-    stageVideo.style.opacity = '1';
-  };
-
   // Enter at detent 0 — his first position's local loop plays immediately
   state.currentDetent = 0;
   state.scrubDetentFloat = 0;
-  stageVideo.currentTime = frameToTime(detentFrame(0), ch.fps);
 
-  if (reducedMotion.matches) {
-    // No autoplay; show controls
-    stagePlayBtn.textContent = 'Play';
-    stageVideo.pause();
+  if (isKeyed(ch)) {
+    // Keyed stage: the video stays empty and hidden; the canvas takes over
+    // once the plate and frame sheets are in (the poster covers the wait).
+    stageVideo.oncanplay = null;
+    stageVideo.style.display = 'none';
+    stageCanvas.style.display = 'block';
+    state.tickFloat = 0;
+    state.lastDrawnFrame = -1;
+    state.stagePlaying = !reducedMotion.matches;
+    stagePlayBtn.textContent = state.stagePlaying ? 'Pause' : 'Play';
+    const entry = loadKeyedAssets(ch);
+    if (entry.ready) startKeyedStage(ch);
   } else {
-    stagePlayBtn.textContent = 'Pause';
-    stageVideo.play().catch(() => {});
+    // Video
+    stageVideo.src = ch.loop;
+    stageVideo.style.display = 'block';
+    stageVideo.style.opacity = '0'; // hidden until loaded
+
+    // On first load, show poster; then when video is ready, show video
+    stageVideo.oncanplay = () => {
+      stagePoster.style.display = 'none';
+      stageVideo.style.opacity = '1';
+    };
+
+    stageVideo.currentTime = frameToTime(detentFrame(0), ch.fps);
+
+    if (reducedMotion.matches) {
+      // No autoplay; show controls
+      stagePlayBtn.textContent = 'Play';
+      stageVideo.pause();
+    } else {
+      stagePlayBtn.textContent = 'Pause';
+      stageVideo.play().catch(() => {});
+    }
   }
 
   updateScrubThumb();
@@ -797,6 +842,10 @@ function closeStage() {
   const v = stageVideo;
   v.pause();
   v.src = '';
+
+  // Keyed stage teardown
+  state.stagePlaying = false;
+  if (stageCanvas) stageCanvas.style.display = 'none';
 
   // Sound: rhythm stops; the street ambience comes back up
   if (rhythmAudio) {
@@ -862,16 +911,23 @@ function stepDetent(dir) {
   setDetent(detent);
 }
 
-// Switch to detent k: seek to the first frame of his local loop and play it.
+// Switch to detent k: the new detent's local loop starts from its first frame.
 function setDetent(k) {
   const ch = characters.find(c => c.id === state.activeChar);
   if (!ch) return;
   state.currentDetent = k;
   state.scrubDetentFloat = k;
-  stageVideo.currentTime = frameToTime(detentFrame(k), ch.fps);
-  if (!reducedMotion.matches) {
-    stageVideo.play().catch(() => {});
-    stagePlayBtn.textContent = 'Pause';
+  if (isKeyed(ch)) {
+    state.tickFloat = 0;
+    state.lastDrawnFrame = -1;
+    state.stagePlaying = !reducedMotion.matches;
+    stagePlayBtn.textContent = state.stagePlaying ? 'Pause' : 'Play';
+  } else {
+    stageVideo.currentTime = frameToTime(detentFrame(k), ch.fps);
+    if (!reducedMotion.matches) {
+      stageVideo.play().catch(() => {});
+      stagePlayBtn.textContent = 'Pause';
+    }
   }
   updateScrubThumb();
   stageScrubTrack.setAttribute('aria-valuenow', k);
@@ -910,6 +966,72 @@ function updateScrubThumb() {
 
 function getActiveVideo() {
   return stageVideo;
+}
+
+// ── Keyed stage: plate + keyed frames (the 1996 composite) ───────────────
+// The figure was keyed off his footage frame by frame and is drawn over a
+// locked still plate of his corner — the background never moves, exactly
+// the way the 1996 original composited its bluescreen figures over the
+// stage. Frames ship as sprite sheets of 15 (3 cols × 5 rows) to keep the
+// request count low; the tick clock in renderLoop picks each frame.
+const keyedCache = new Map();
+
+function isKeyed(ch) {
+  return !!ch && ch.stageType === 'keyed';
+}
+
+function loadKeyedAssets(ch) {
+  if (keyedCache.has(ch.id)) return keyedCache.get(ch.id);
+  const entry = { plate: null, sheets: [], ready: false };
+  keyedCache.set(ch.id, entry);
+  let sheetsLoaded = 0;
+  const maybeReady = () => {
+    if (entry.plate && sheetsLoaded >= ch.sheetCount && !entry.ready) {
+      entry.ready = true;
+      if (state.mode === 'STAGE' && state.activeChar === ch.id) startKeyedStage(ch);
+    }
+  };
+  const plateImg = new Image();
+  plateImg.onload = () => { entry.plate = plateImg; maybeReady(); };
+  plateImg.src = ch.plate;
+  for (let s = 0; s < ch.sheetCount; s++) {
+    const img = new Image();
+    img.onload = () => { sheetsLoaded++; maybeReady(); };
+    img.onerror = () => { sheetsLoaded++; maybeReady(); };
+    img.src = `${ch.framesDir}/sheet${s}.webp`;
+    entry.sheets.push(img);
+  }
+  return entry;
+}
+
+function startKeyedStage(ch) {
+  const entry = keyedCache.get(ch.id);
+  if (!entry || !entry.plate) return;
+  stageCanvas.width = entry.plate.naturalWidth;
+  stageCanvas.height = entry.plate.naturalHeight;
+  stagePoster.style.display = 'none';
+  stageCanvas.style.display = 'block';
+  state.lastDrawnFrame = -1;
+  drawKeyedFrame(ch);
+}
+
+function drawKeyedFrame(ch) {
+  if (!stageCtx) return;
+  const entry = keyedCache.get(ch.id);
+  if (!entry || !entry.ready || !entry.plate) return;
+  const tick = Math.floor(state.tickFloat);
+  const idx = windowFrame(state.currentDetent, tick, ch.frameCount, WINDOW_FRAMES);
+  if (idx === state.lastDrawnFrame) return;
+  const perSheet = ch.sheetCols * ch.sheetRows;
+  const sheet = entry.sheets[Math.floor(idx / perSheet)];
+  if (!sheet || !sheet.complete || !sheet.naturalWidth) return;
+  const within = idx % perSheet;
+  const sx = (within % ch.sheetCols) * ch.frameWidth;
+  const sy = Math.floor(within / ch.sheetCols) * ch.frameHeight;
+  stageCtx.clearRect(0, 0, stageCanvas.width, stageCanvas.height);
+  stageCtx.drawImage(entry.plate, 0, 0);
+  stageCtx.drawImage(sheet, sx, sy, ch.frameWidth, ch.frameHeight, 0, 0, ch.frameWidth, ch.frameHeight);
+  state.lastDrawnFrame = idx;
 }
 
 // ── Sound ──────────────────────────────────────────────────────────────────
