@@ -357,3 +357,35 @@ Hernandez (character design), Jason Rutherford, Ron Olsen, David Kell Fox.
 Remake character designs: Martina "Tina" Acosta, Animation Supervisor.
 
 © 2026 Carlo Mark Spicola and Torch Digital
+
+## Addendum 5 — All three stages keyed (Dec 3, 2026, evening)
+
+The MC and The Third now run on the same 1996 method as the B-Boy.
+
+**The MC** — 120 frames matted (u2net), walked in order against both
+neighbors: no weak frames (soft-share scan empty), no limb loss, no prop
+claims. Plate: masked median over his Paramount corner (1501 Broadway).
+His standing silhouette is never absent from the corner, so 81,698 plate
+pixels have no real source; measured exposure of that zone across all 120
+composites is 0 px (his body covers it in every frame), and the zone was
+Telea-inpainted regardless. Keyed at 15 fps like the B-Boy.
+
+**The Third** — landscape 1152x768. Walked in order: one true ghost frame
+(f018: solid alpha 1,544 px vs ~17k typical) rebuilt with guided alpha
+(isnet core union plate-difference) to 21,738 solid px. All 120 frames
+received the gentle haze-floor lift — his small, dark figure carries soft
+edges throughout (soft share 0.3-0.5 at healthy solid counts), which is
+the footage's grain, not ghosting; the lift firms the edges without
+touching solid areas. Plate: masked median over his Broadway side-street
+corner (4,817 never-absent px, Telea-inpainted).
+
+**Carlo's catches (B-Boy)**, fixed before this addendum: frames 21-23 far
+leg restored (guided rebuild); boombox and lamppost made plate-only
+(component + plate-difference gates; boombox-core alpha in the dancer
+layer cut from 9-15k px to under 300, the residue being his own hand over
+the box); f048-50 interiors solidified; and the start-of-stage jump
+removed by opening the keyed stage on the plate itself instead of a
+differently-framed still.
+
+**Scrub track**: grab height raised from 6px to 20px (visible bar
+unchanged) so the position track is a practical finger target.
