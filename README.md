@@ -82,3 +82,6 @@ Carlo Spicola is a credited creator of the original 1996 Animation N.Y.C. piece.
 ---
 
 © 2026 Carlo Mark Spicola and Torch Digital
+
+
+Torch Digital — https://torchdigital.com
