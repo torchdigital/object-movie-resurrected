@@ -13,6 +13,7 @@ import {
   frameToDetent,
   frameToTime,
   detentWindow,
+  windowFrame,
   DETENT_COUNT,
   LOOP_SIZE,
 } from '../js/pano-math.js';
@@ -277,5 +278,48 @@ describe('detentWindow', () => {
     const w = detentWindow(11, 240, 24);
     assert.equal(w.startFrame, Math.round(11 * 240 / 36));
     assert.equal(w.endFrame - w.startFrame, 24);
+  });
+});
+
+// ── windowFrame ─────────────────────────────────────────────────────────────
+// The keyed stage's tick clock: tick t inside detent k's loop shows
+// windowFrame(k, t). Forward only; the loop returns to its own start
+// after LOOP_SIZE ticks; windows near the end wrap around frame 0.
+
+describe('windowFrame', () => {
+  it('tick 0 is the detent’s own frame', () => {
+    for (let k = 0; k < DETENT_COUNT; k++) {
+      assert.equal(windowFrame(k, 0), detentFrame(k), `detent ${k}`);
+    }
+  });
+
+  it('advances one frame per tick inside the window', () => {
+    assert.equal(windowFrame(0, 1), 1);
+    assert.equal(windowFrame(0, 29), 29);
+    assert.equal(windowFrame(18, 5), 65);
+  });
+
+  it('loops back to the window start after LOOP_SIZE ticks', () => {
+    assert.equal(windowFrame(0, 30), 0);
+    assert.equal(windowFrame(0, 31), 1);
+    assert.equal(windowFrame(18, 30), 60);
+  });
+
+  it('wraps around the sequence end for the last detents', () => {
+    // detent 35 starts at 117; ticks 0..2 → 117, 118, 119; tick 3 → 0
+    assert.equal(windowFrame(35, 0), 117);
+    assert.equal(windowFrame(35, 2), 119);
+    assert.equal(windowFrame(35, 3), 0);
+    assert.equal(windowFrame(35, 29), 26);
+    assert.equal(windowFrame(35, 30), 117);
+  });
+
+  it('always lands in [0, frameCount)', () => {
+    for (let k = 0; k < DETENT_COUNT; k++) {
+      for (let t = 0; t < 90; t++) {
+        const f = windowFrame(k, t);
+        assert.ok(f >= 0 && f < 120, `detent ${k} tick ${t}: ${f}`);
+      }
+    }
   });
 });
