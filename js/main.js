@@ -562,23 +562,32 @@ function bindInput() {
     if (e.key === 'Escape' && state.mode === 'STAGE') closeStage();
   });
 
-  // Stage scrub — drag on the scrub track
+  // Stage turning — the PRIMARY control is the figure himself (Carlo's
+  // ruling, Dec 4, 2026): grab the dancer on the stage and drag him.
+  // The scrub track (slider) stays wired to the same handlers as the
+  // backup control; the scale differs by source (see onScrubPointerDown).
   stageScrubTrack.addEventListener('pointerdown', onScrubPointerDown);
   stageScrubTrack.addEventListener('pointermove', onScrubPointerMove);
   stageScrubTrack.addEventListener('pointerup', onScrubPointerUp);
   stageScrubTrack.addEventListener('pointercancel', onScrubPointerUp);
 
-  // Also scrub by dragging on the video itself
+  // Drag the figure himself: the video…
   stageVideo.addEventListener('pointerdown', onScrubPointerDown);
   stageVideo.addEventListener('pointermove', onScrubPointerMove);
   stageVideo.addEventListener('pointerup', onScrubPointerUp);
   stageVideo.addEventListener('pointercancel', onScrubPointerUp);
 
-  // …or by dragging on the keyed canvas
+  // …the keyed canvas…
   stageCanvas.addEventListener('pointerdown', onScrubPointerDown);
   stageCanvas.addEventListener('pointermove', onScrubPointerMove);
   stageCanvas.addEventListener('pointerup', onScrubPointerUp);
   stageCanvas.addEventListener('pointercancel', onScrubPointerUp);
+
+  // …or the poster/plate shown while his frames load
+  stagePoster.addEventListener('pointerdown', onScrubPointerDown);
+  stagePoster.addEventListener('pointermove', onScrubPointerMove);
+  stagePoster.addEventListener('pointerup', onScrubPointerUp);
+  stagePoster.addEventListener('pointercancel', onScrubPointerUp);
 
   // Position step controls — move one detent; the new detent's loop plays
   document.getElementById('stage-prev-frame').addEventListener('click', () => {
@@ -837,7 +846,7 @@ function openStage(id) {
   }
 
   // Announce
-  announce(`${ch.name} stage opened. Drag to turn him through his positions — each one dances.`);
+  announce(`${ch.name} stage opened. Grab him and drag to turn him through his positions — each one dances. The slider below is a backup control.`);
 
   stageEl.style.display = 'flex';
   stageEl.setAttribute('aria-hidden', 'false');
@@ -878,14 +887,31 @@ function closeStage() {
 // Dragging never pauses the dance and never scrubs a timeline. Crossing
 // into a new detent starts that detent's local loop from its first frame.
 let scrubPointerCaptured = false;
+// Width of the element the current drag started on. Direct manipulation
+// (Carlo's ruling): a drag is scaled to the thing actually being grabbed —
+// one full FIGURE-width drag on the stage turns through all 36 positions,
+// and one full TRACK-width drag on the backup slider does the same. The
+// old code scaled stage drags to the slider track's width (≤320 px, far
+// narrower than the stage), so grabbing the figure felt wrong and touch
+// drags (no touch-action guard) were stolen by the browser entirely —
+// the "slider didn't seem to really spin some of them" complaint.
+let scrubSourceWidth = 300;
 
 function onScrubPointerDown(e) {
   if (state.mode !== 'STAGE') return;
   state.scrubbing = true;
   state.scrubStartX = e.clientX;
   state.scrubDetentFloat = state.currentDetent;
-  e.currentTarget.setPointerCapture(e.pointerId);
-  scrubPointerCaptured = true;
+  scrubSourceWidth = e.currentTarget.clientWidth || stageScrubTrack.clientWidth || 300;
+  try {
+    e.currentTarget.setPointerCapture(e.pointerId);
+    scrubPointerCaptured = true;
+  } catch {
+    // Capture can throw for a pointer that is no longer active (e.g. a
+    // synthetic event); the drag still works without it.
+    scrubPointerCaptured = false;
+  }
+  stageEl.classList.add('stage-dragging'); // grabbing cursor (css/base.css)
   e.preventDefault();
 }
 
@@ -894,15 +920,17 @@ function onScrubPointerMove(e) {
   const ch = characters.find(c => c.id === state.activeChar);
   if (!ch) return;
 
-  const trackW = stageScrubTrack.clientWidth || 300;
   const dx = e.clientX - state.scrubStartX;
   state.scrubStartX = e.clientX;
 
-  // A full track-width drag turns through all 36 positions
-  state.scrubDetentFloat += (dx / trackW) * DETENT_COUNT;
+  // A full source-width drag turns through all 36 positions
+  state.scrubDetentFloat += (dx / scrubSourceWidth) * DETENT_COUNT;
   let detent = Math.round(state.scrubDetentFloat) % DETENT_COUNT;
   if (detent < 0) detent += DETENT_COUNT;
 
+  // setDetent also moves the backup slider's thumb + aria value, so the
+  // slider stays in sync with figure drags (and figure drags start from
+  // wherever the slider left the detent — one shared model).
   if (detent !== state.currentDetent) setDetent(detent);
   e.preventDefault();
 }
@@ -910,6 +938,7 @@ function onScrubPointerMove(e) {
 function onScrubPointerUp(e) {
   if (!state.scrubbing) return;
   state.scrubbing = false;
+  stageEl.classList.remove('stage-dragging');
   // Nothing to resume — the current detent's loop never stopped playing.
 }
 
@@ -983,6 +1012,10 @@ function enforceDetentWindow() {
 function updateScrubThumb() {
   const pct = (state.currentDetent / (DETENT_COUNT - 1)) * 100;
   stageScrubThumb.style.left = pct + '%';
+  // Keep the backup slider's aria value on the same detent too — openStage
+  // resets the detent through here, so this keeps all three (figure,
+  // thumb, aria) in sync at every entry, not only after a drag.
+  stageScrubTrack.setAttribute('aria-valuenow', state.currentDetent);
 }
 
 function getActiveVideo() {
