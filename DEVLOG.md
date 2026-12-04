@@ -316,6 +316,41 @@ at frame 147 and is verified as before.
 
 ---
 
+## Addendum 4 — Dec 3, night: the stage rebuilt the 1996 way (Carlo's order)
+
+Carlo's hands-on pass on the video stage found the defect the stills never
+showed: the stage played full-frame footage, so the whole street moved
+with the dancer — pedestrians reversed, cars backed up, lights blinked as
+positions changed. His order, from the March 1996 page itself (p.23:
+"Premiere 4.2's bluescreen capability was used to composite this
+figure"): the background is a still plate; only the figure is the movie,
+keyed and laid over it, matched exactly; the figure layer never touches
+the background. Same method, two sanctioned differences — higher
+resolution, higher frame rate (30-frame loops now play at 15 fps,
+2.0 s per position).
+
+The B-Boy's stage is rebuilt to that spec:
+- **Plate.** A locked still of his corner, built as a masked median —
+  every pixel is the median of only the frames where he is absent at that
+  pixel, so the plate is real scene throughout (6,394 never-absent pixels
+  at his shoe line inpainted).
+- **Figure.** All 120 frames keyed individually (semantic matting — the
+  modern bluescreen pass). Frame-difference keying was tried first and
+  killed on sight: against a dancer-contaminated median it kept the
+  boombox and lost the dancer. Ten weak frames (fast floor work) were
+  re-keyed with a guided alpha: model core union plate-difference, now
+  that a true plate exists to diff against. Every frame was walked in
+  order and checked against both neighbours before it shipped; the
+  boombox rides in the plate, as it never moves.
+- **Player.** The stage renders on a canvas: plate first, then the
+  current keyed frame from sprite sheets (8 sheets of 15). A tick clock
+  at 15 fps advances each detent's 30-frame window via the new pure
+  `windowFrame()` (44/44 unit tests). Detents, scrub, glide, sound and
+  the pano are unchanged. The MC and The Third still play their video
+  stages until their keying passes the same walk.
+
+---
+
 **Credits.** Resurrected and rebuilt by Torch Digital. 1996 original: Carlo
 Spicola (animation producer), Nick Breeden (animation direction), Martin
 Hernandez (character design), Jason Rutherford, Ron Olsen, David Kell Fox.
