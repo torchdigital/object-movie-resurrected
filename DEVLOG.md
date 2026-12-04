@@ -389,3 +389,35 @@ differently-framed still.
 
 **Scrub track**: grab height raised from 6px to 20px (visible bar
 unchanged) so the position track is a practical finger target.
+
+## Addendum 6 — Dec 3 (night): the B-Boy TURNS — a true object movie
+
+Carlo tested the windowed build and ruled: sliding changed the dance but
+the figure never turned — "It's not an object movie." He restated the 1996
+method: the figure stood on a lazy Susan, performed at every position
+around the circle, camera fixed. So we built it that way.
+
+- **Performance capture, 2026 style**: the B-Boy's dance was generated at
+  eight compass angles (0/45/90/135/180/225/270/315), each from a
+  design-locked still of the frozen character spec (red cap, black hoodie
+  with white drawstrings, black eye band, orange spiky hair, baggy jeans,
+  black-and-white sneakers), animated image-to-video, then trimmed to the
+  window where the performed angle holds true. Back three-quarter angles
+  drift sooner than front ones; their loops are honestly shorter
+  (135° and 225° run 15 frames; the rest 30) — never padded, never
+  reversed.
+- **Keying**: every angle frame matted with the same u2net pipeline as the
+  windowed stages; the weak-frame scan found zero suspect frames in 180.
+- **Scale match**: the generated figure stood ~1.37× taller in frame than
+  the banked front dance. Each angle was normalized by one constant factor
+  (0.72–0.75×) anchored to the front figure's feet line and center, so the
+  dancer's size never pulses as he turns; his own bounce and crouch
+  survive untouched.
+- **Engine**: a ring stage type beside the windowed one. The detent picks
+  the nearest performed angle (`ringAngleIndex`); that angle's dance loops
+  in place (`angleFrame`); sliding within an angle's span keeps the dance
+  running, crossing to a new angle restarts its loop. Ring size is
+  manifest data — densifying toward the full 36 positions of the 1996
+  build, and ringing the other dancers, needs no new code. 48 unit tests.
+- The windowed build stays in git history and in a full snapshot
+  (LIVE-FALLBACK) — if the ring ever has to come down, the entry stands.
