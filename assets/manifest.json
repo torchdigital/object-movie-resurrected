@@ -46,14 +46,186 @@
       "stageType": "ring",
       "plate": "assets/plate-bboy.webp",
       "angles": [
-        { "deg": 0, "dir": "assets/frames/bboy-front", "frameCount": 30 },
-        { "deg": 45, "dir": "assets/frames/bboy-a045", "frameCount": 30 },
-        { "deg": 90, "dir": "assets/frames/bboy-a090", "frameCount": 30 },
-        { "deg": 135, "dir": "assets/frames/bboy-a135", "frameCount": 15 },
-        { "deg": 180, "dir": "assets/frames/bboy-a180", "frameCount": 30 },
-        { "deg": 225, "dir": "assets/frames/bboy-a225", "frameCount": 15 },
-        { "deg": 270, "dir": "assets/frames/bboy-a270", "frameCount": 30 },
-        { "deg": 315, "dir": "assets/frames/bboy-a315", "frameCount": 30 }
+        {
+          "deg": 0,
+          "dir": "assets/frames/bboy-g000",
+          "frameCount": 30
+        },
+        {
+          "deg": 10,
+          "dir": "assets/frames/bboy-g010",
+          "frameCount": 30
+        },
+        {
+          "deg": 20,
+          "dir": "assets/frames/bboy-g020",
+          "frameCount": 30
+        },
+        {
+          "deg": 30,
+          "dir": "assets/frames/bboy-g030",
+          "frameCount": 30
+        },
+        {
+          "deg": 40,
+          "dir": "assets/frames/bboy-g040",
+          "frameCount": 30
+        },
+        {
+          "deg": 50,
+          "dir": "assets/frames/bboy-g050",
+          "frameCount": 30
+        },
+        {
+          "deg": 60,
+          "dir": "assets/frames/bboy-g060",
+          "frameCount": 30
+        },
+        {
+          "deg": 70,
+          "dir": "assets/frames/bboy-g070",
+          "frameCount": 30
+        },
+        {
+          "deg": 80,
+          "dir": "assets/frames/bboy-g080",
+          "frameCount": 30
+        },
+        {
+          "deg": 90,
+          "dir": "assets/frames/bboy-g090",
+          "frameCount": 30
+        },
+        {
+          "deg": 100,
+          "dir": "assets/frames/bboy-g100",
+          "frameCount": 30
+        },
+        {
+          "deg": 110,
+          "dir": "assets/frames/bboy-g110",
+          "frameCount": 30
+        },
+        {
+          "deg": 120,
+          "dir": "assets/frames/bboy-g120",
+          "frameCount": 30
+        },
+        {
+          "deg": 130,
+          "dir": "assets/frames/bboy-g130",
+          "frameCount": 30
+        },
+        {
+          "deg": 140,
+          "dir": "assets/frames/bboy-g140",
+          "frameCount": 30
+        },
+        {
+          "deg": 150,
+          "dir": "assets/frames/bboy-g150",
+          "frameCount": 22
+        },
+        {
+          "deg": 160,
+          "dir": "assets/frames/bboy-g160",
+          "frameCount": 22
+        },
+        {
+          "deg": 170,
+          "dir": "assets/frames/bboy-g170",
+          "frameCount": 30
+        },
+        {
+          "deg": 180,
+          "dir": "assets/frames/bboy-g180",
+          "frameCount": 30
+        },
+        {
+          "deg": 190,
+          "dir": "assets/frames/bboy-g190",
+          "frameCount": 30
+        },
+        {
+          "deg": 200,
+          "dir": "assets/frames/bboy-g200",
+          "frameCount": 30
+        },
+        {
+          "deg": 210,
+          "dir": "assets/frames/bboy-g210",
+          "frameCount": 30
+        },
+        {
+          "deg": 220,
+          "dir": "assets/frames/bboy-g220",
+          "frameCount": 30
+        },
+        {
+          "deg": 230,
+          "dir": "assets/frames/bboy-g230",
+          "frameCount": 30
+        },
+        {
+          "deg": 240,
+          "dir": "assets/frames/bboy-g240",
+          "frameCount": 30
+        },
+        {
+          "deg": 250,
+          "dir": "assets/frames/bboy-g250",
+          "frameCount": 30
+        },
+        {
+          "deg": 260,
+          "dir": "assets/frames/bboy-g260",
+          "frameCount": 30
+        },
+        {
+          "deg": 270,
+          "dir": "assets/frames/bboy-g270",
+          "frameCount": 30
+        },
+        {
+          "deg": 280,
+          "dir": "assets/frames/bboy-g280",
+          "frameCount": 30
+        },
+        {
+          "deg": 290,
+          "dir": "assets/frames/bboy-g290",
+          "frameCount": 30
+        },
+        {
+          "deg": 300,
+          "dir": "assets/frames/bboy-g300",
+          "frameCount": 30
+        },
+        {
+          "deg": 310,
+          "dir": "assets/frames/bboy-g310",
+          "frameCount": 30
+        },
+        {
+          "deg": 320,
+          "dir": "assets/frames/bboy-g320",
+          "frameCount": 30
+        },
+        {
+          "deg": 330,
+          "dir": "assets/frames/bboy-g330",
+          "frameCount": 30
+        },
+        {
+          "deg": 340,
+          "dir": "assets/frames/bboy-g340",
+          "frameCount": 30
+        },
+        {
+          "deg": 350,
+          "dir": "assets/frames/bboy-g350",
+          "frameCount": 30
+        }
       ],
       "sheetCols": 3,
       "sheetRows": 5,
