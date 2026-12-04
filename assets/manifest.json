@@ -25,12 +25,12 @@
       "stageType": "keyed",
       "plate": "assets/plate-mc.webp",
       "framesDir": "assets/frames/mc",
-      "sheetCount": 8,
+      "sheetCount": 5,
       "sheetCols": 3,
       "sheetRows": 5,
       "frameWidth": 768,
       "frameHeight": 1152,
-      "frameCount": 120,
+      "frameCount": 67,
       "fps": 15,
       "orientation": "portrait",
       "matteColor": "#0a0c18",
@@ -54,7 +54,7 @@
         {
           "deg": 10,
           "dir": "assets/frames/bboy-g010",
-          "frameCount": 30
+          "frameCount": 45
         },
         {
           "deg": 20,
@@ -69,7 +69,7 @@
         {
           "deg": 40,
           "dir": "assets/frames/bboy-g040",
-          "frameCount": 30
+          "frameCount": 39
         },
         {
           "deg": 50,
@@ -84,7 +84,7 @@
         {
           "deg": 70,
           "dir": "assets/frames/bboy-g070",
-          "frameCount": 30
+          "frameCount": 28
         },
         {
           "deg": 80,
@@ -109,7 +109,7 @@
         {
           "deg": 120,
           "dir": "assets/frames/bboy-g120",
-          "frameCount": 30
+          "frameCount": 32
         },
         {
           "deg": 130,
@@ -119,7 +119,7 @@
         {
           "deg": 140,
           "dir": "assets/frames/bboy-g140",
-          "frameCount": 30
+          "frameCount": 44
         },
         {
           "deg": 150,
@@ -134,7 +134,7 @@
         {
           "deg": 170,
           "dir": "assets/frames/bboy-g170",
-          "frameCount": 30
+          "frameCount": 41
         },
         {
           "deg": 180,
@@ -144,27 +144,27 @@
         {
           "deg": 190,
           "dir": "assets/frames/bboy-g190",
-          "frameCount": 30
+          "frameCount": 31
         },
         {
           "deg": 200,
           "dir": "assets/frames/bboy-g200",
-          "frameCount": 30
+          "frameCount": 32
         },
         {
           "deg": 210,
           "dir": "assets/frames/bboy-g210",
-          "frameCount": 30
+          "frameCount": 22
         },
         {
           "deg": 220,
           "dir": "assets/frames/bboy-g220",
-          "frameCount": 30
+          "frameCount": 28
         },
         {
           "deg": 230,
           "dir": "assets/frames/bboy-g230",
-          "frameCount": 30
+          "frameCount": 41
         },
         {
           "deg": 240,
@@ -174,7 +174,7 @@
         {
           "deg": 250,
           "dir": "assets/frames/bboy-g250",
-          "frameCount": 30
+          "frameCount": 31
         },
         {
           "deg": 260,
@@ -204,7 +204,7 @@
         {
           "deg": 310,
           "dir": "assets/frames/bboy-g310",
-          "frameCount": 30
+          "frameCount": 25
         },
         {
           "deg": 320,
@@ -219,7 +219,7 @@
         {
           "deg": 340,
           "dir": "assets/frames/bboy-g340",
-          "frameCount": 30
+          "frameCount": 27
         },
         {
           "deg": 350,
@@ -246,12 +246,12 @@
       "stageType": "keyed",
       "plate": "assets/plate-third.webp",
       "framesDir": "assets/frames/third",
-      "sheetCount": 8,
+      "sheetCount": 4,
       "sheetCols": 3,
       "sheetRows": 5,
       "frameWidth": 1152,
       "frameHeight": 768,
-      "frameCount": 120,
+      "frameCount": 53,
       "fps": 15,
       "orientation": "landscape",
       "matteColor": "#0c1a1a",
