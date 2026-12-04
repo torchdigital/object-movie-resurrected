@@ -14,6 +14,8 @@ import {
   frameToTime,
   detentWindow,
   windowFrame,
+  ringAngleIndex,
+  angleFrame,
   DETENT_COUNT,
   LOOP_SIZE,
 } from '../js/pano-math.js';
@@ -321,5 +323,55 @@ describe('windowFrame', () => {
         assert.ok(f >= 0 && f < 120, `detent ${k} tick ${t}: ${f}`);
       }
     }
+  });
+});
+
+// ── ringAngleIndex / angleFrame ─────────────────────────────────────────────
+// Ring stages: the figure was performed at discrete angles. A detent shows
+// the nearest performed angle; that angle's own dance loops in place.
+
+describe('ringAngleIndex', () => {
+  it('is the identity when every detent has its own angle', () => {
+    for (let k = 0; k < DETENT_COUNT; k++) {
+      assert.equal(ringAngleIndex(k, 36), k, `detent ${k}`);
+    }
+  });
+
+  it('maps 36 detents onto 8 compass angles by nearest slot', () => {
+    assert.equal(ringAngleIndex(0, 8), 0);
+    assert.equal(ringAngleIndex(2, 8), 0);
+    assert.equal(ringAngleIndex(3, 8), 1);
+    assert.equal(ringAngleIndex(6, 8), 1);
+    assert.equal(ringAngleIndex(7, 8), 2);
+    assert.equal(ringAngleIndex(11, 8), 2);
+    assert.equal(ringAngleIndex(12, 8), 3);
+    assert.equal(ringAngleIndex(16, 8), 4);
+    assert.equal(ringAngleIndex(20, 8), 4);
+    assert.equal(ringAngleIndex(21, 8), 5);
+    assert.equal(ringAngleIndex(25, 8), 6);
+    assert.equal(ringAngleIndex(30, 8), 7);
+    assert.equal(ringAngleIndex(33, 8), 7);
+    assert.equal(ringAngleIndex(34, 8), 0); // 340° is nearer the front than 315°
+    assert.equal(ringAngleIndex(35, 8), 0); // wraps to front
+  });
+
+  it('always lands in [0, angleCount)', () => {
+    for (const n of [4, 8, 12, 36]) {
+      for (let k = 0; k < DETENT_COUNT; k++) {
+        const a = ringAngleIndex(k, n);
+        assert.ok(a >= 0 && a < n, `detent ${k} of ${n}: ${a}`);
+      }
+    }
+  });
+});
+
+describe('angleFrame', () => {
+  it('advances one frame per tick and loops at the angle’s own length', () => {
+    assert.equal(angleFrame(0, 30), 0);
+    assert.equal(angleFrame(29, 30), 29);
+    assert.equal(angleFrame(30, 30), 0);
+    assert.equal(angleFrame(14, 15), 14);
+    assert.equal(angleFrame(15, 15), 0);
+    assert.equal(angleFrame(47, 15), 2);
   });
 });
