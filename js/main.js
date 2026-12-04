@@ -783,7 +783,11 @@ function openStage(id) {
 
   if (isKeyed(ch)) {
     // Keyed stage: the video stays empty and hidden; the canvas takes over
-    // once the plate and frame sheets are in (the poster covers the wait).
+    // once the plate and frame sheets are in. While they load, the poster
+    // shows the plate itself — the canvas opens on this exact image, so
+    // nothing in the scene can jump when the dancer appears.
+    stagePoster.src = ch.plate;
+    stagePoster.alt = ch.name + ' — his corner, still plate';
     stageVideo.oncanplay = null;
     stageVideo.style.display = 'none';
     stageCanvas.style.display = 'block';
