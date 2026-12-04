@@ -421,3 +421,23 @@ around the circle, camera fixed. So we built it that way.
   build, and ringing the other dancers, needs no new code. 48 unit tests.
 - The windowed build stays in git history and in a full snapshot
   (LIVE-FALLBACK) — if the ring ever has to come down, the entry stands.
+
+## Addendum 7 — Dec 3 (late): every stop dances; the ring grows to 36
+
+Carlo's verdict on the first turning sample: some stops barely moved, and
+eight stops is not the piece. Both true. Each take had been cut from its
+opening seconds, where the figure is still settling; measured frame-motion
+showed the strongest dancing sits later in every take (1.7–3.3× the
+motion). All eight stops were re-cut at their strongest windows — the
+front stop now opens on his floor work — and re-deployed the same night.
+
+Production then turned to the full 1996 grid: performed dances at every
+10° position. Method notes from the densification: scale is anchored to
+each take's standing pose (the height of frame one, before the dance
+bends it), never to a statistic over the dance itself; the weak-frame
+scan plus a human walk of every batch gates what ships. At the night
+checkpoint, 16 of 36 positions are generated, keyed, and audited; the
+live 8-position ring stands as the entry while the grid completes.
+
+## Addendum 8 — The full 36-stop grid (Dec 4, 2026)
+The B-Boy ring now performs at all 36 positions of the 1996 grid — a separately performed, keyed dance every 10 degrees, built exactly the way the original was: performance per position, composited over the locked plate. Each stop is a 30-frame loop at 15 fps (150 and 160 run 22 frames — the honest length of their angle-true material). Every take was cut at its strongest angle-true window by motion scan, matted with u2net, and normalized to a single standing height so the figure never grows or shrinks as he turns. Two stops that initially drifted off-angle (230, 300) were re-performed and re-cut. The 8-compass folders remain in the repo, unreferenced; the manifest's bboy angles[] now lists the 36 grid entries (bboy-g000 … bboy-g350).
